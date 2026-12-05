@@ -62,11 +62,6 @@ public class FilmController {
     }
 
     public void isValidFilm(Film film) {
-        if (film.getDescription().length() > 200) {
-            log.warn("Слишком длинное описание фильма: {}", film.getDescription());
-            throw new DescriptionMaxLength("Максимальное описание описания - 200 символов!");
-        }
-
         if (film.getReleaseDate() == null || film.getReleaseDate().isBefore(MIN_RELEASE_DATE)) {
             log.warn("Дата релиза фильма должна быть позже {}", LocalDate.of(1895, 12, 28));
             throw new ExceptionWithReleaseDate("Дата релиза — не раньше 28 декабря 1895 года!");
