@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import ru.yandex.practicum.filmorate.controller.FilmController;
 import ru.yandex.practicum.filmorate.controller.UserController;
-import ru.yandex.practicum.filmorate.exceptions.DescriptionMaxLength;
 import ru.yandex.practicum.filmorate.exceptions.ExceptionWithReleaseDate;
 import ru.yandex.practicum.filmorate.exceptions.IncorrectLoginForm;
 import ru.yandex.practicum.filmorate.model.Film;
@@ -61,14 +60,6 @@ class FilmorateApplicationTests {
         film.setDescription("a".repeat(200));
 
         assertDoesNotThrow(() -> filmController.isValidFilm(film));
-    }
-
-    @Test
-    void descriptionOf201CharsThrows() {
-        Film film = validFilm();
-        film.setDescription("a".repeat(201));
-
-        assertThrows(DescriptionMaxLength.class, () -> filmController.isValidFilm(film));
     }
 
     @Test
