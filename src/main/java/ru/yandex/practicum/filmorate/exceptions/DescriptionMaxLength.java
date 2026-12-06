@@ -1,6 +1,6 @@
 package ru.yandex.practicum.filmorate.exceptions;
 
-public class DescriptionMaxLength extends RuntimeException {
+public class DescriptionMaxLength extends ValidationException {
     public DescriptionMaxLength(String message) {
         super(message);
     }
