@@ -9,6 +9,10 @@ import ru.yandex.practicum.filmorate.exceptions.ExceptionWithReleaseDate;
 import ru.yandex.practicum.filmorate.exceptions.IncorrectLoginForm;
 import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.model.User;
+import ru.yandex.practicum.filmorate.service.FilmService;
+import ru.yandex.practicum.filmorate.service.UserService;
+import ru.yandex.practicum.filmorate.storage.InMemoryFilmStorage;
+import ru.yandex.practicum.filmorate.storage.InMemoryUserStorage;
 
 import java.time.LocalDate;
 
@@ -23,8 +27,11 @@ class FilmorateApplicationTests {
 
     @BeforeEach
     void setUp() {
-        filmController = new FilmController();
-        userController = new UserController();
+        UserService userService = new UserService(new InMemoryUserStorage());
+        FilmService filmService = new FilmService(new InMemoryFilmStorage(), userService);
+
+        filmController = new FilmController(filmService);
+        userController = new UserController(userService);
     }
 
     @Test

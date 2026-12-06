@@ -2,75 +2,72 @@ package ru.yandex.practicum.filmorate.controller;
 
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import ru.yandex.practicum.filmorate.exceptions.*;
+import ru.yandex.practicum.filmorate.exceptions.IncorrectLoginForm;
 import ru.yandex.practicum.filmorate.model.User;
+import ru.yandex.practicum.filmorate.service.UserService;
 
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 
 @Slf4j
 @RestController
 @RequestMapping("/users")
 public class UserController {
 
-    private Map<Long, User> users = new HashMap<>();
+    private final UserService userService;
+
+    @Autowired
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
 
     @GetMapping
     public Collection<User> findAll() {
-        log.debug("Запрос на вывод всех пользователей");
-        return users.values();
+        return userService.findAll();
     }
 
     @PostMapping
     public User createUser(@Valid @RequestBody User newUser) {
-        log.debug("Запрос на добавление пользователя {}", newUser);
-
         isValidUser(newUser);
-
-        newUser.setId(getNextId());
-
-        if (newUser.getName() == null || newUser.getName().isBlank()) {
-            newUser.setName(newUser.getLogin());
-        }
-
-        users.put(newUser.getId(), newUser);
-
-        log.info("Пользователь {} успешно добавлен", newUser.getName());
-        return newUser;
+        return userService.createUser(newUser);
     }
 
     @PutMapping
     public User changeUser(@Valid @RequestBody User newUser) {
-        log.debug("Запрос на обновление данных пользователя {}", newUser);
-
-        if (newUser.getId() == null || newUser.getId() <= 0) {
-            log.warn("Не указан ID обновленного пользователя");
-            throw new ConditionsNotMetException("ID должен быть указан!");
-        }
-
         isValidUser(newUser);
+        return userService.changeUser(newUser);
+    }
 
-        User oldUser = users.get(newUser.getId());
-        if (oldUser == null) {
-            log.warn("Невозможно произвести обновление, пользователь c ID={} не был найден", newUser.getId());
-            throw new NotFoundException("Фильм с ID " + newUser.getId() + " не был найден!");
-        }
+    @GetMapping("/{id}")
+    public User getUser(@PathVariable Long id) {
+        return userService.getUser(id);
+    }
 
-        oldUser.setEmail(newUser.getEmail());
-        oldUser.setLogin(newUser.getLogin());
+    @DeleteMapping("/{id}")
+    public void deleteUser(@PathVariable Long id) {
+        userService.deleteUser(id);
+    }
 
-        if (newUser.getName() == null || newUser.getName().isBlank()) {
-            oldUser.setName(newUser.getLogin());
-        } else {
-            oldUser.setName(newUser.getName());
-        }
+    @PutMapping("/{id}/friends/{friendId}")
+    public void addFriend(@PathVariable("id") Long userId, @PathVariable Long friendId) {
+        userService.addFriend(userId, friendId);
+    }
 
-        oldUser.setBirthday(newUser.getBirthday());
+    @DeleteMapping("/{id}/friends/{friendId}")
+    public void deleteFriend(@PathVariable("id") Long userId, @PathVariable Long friendId) {
+        userService.deleteFriend(userId, friendId);
+    }
 
-        log.info("Пользователь с ID={} успешно обновлен", oldUser.getId());
-        return oldUser;
+    @GetMapping("/{id}/friends")
+    public List<User> getAllFriends(@PathVariable Long id) {
+        return userService.getAllFriends(id);
+    }
+
+    @GetMapping("/{id}/friends/common/{otherId}")
+    public List<User> getMutualFriends(@PathVariable Long id, @PathVariable Long otherId) {
+        return userService.getMutualFriends(id, otherId);
     }
 
     public void isValidUser(User user) {
@@ -80,13 +77,5 @@ public class UserController {
         }
 
         log.debug("Данные пользователя введены корректно");
-    }
-
-    private Long getNextId() {
-        long currentMax = users.keySet().stream()
-                .mapToLong(id -> id)
-                .max()
-                .orElse(0);
-        return ++currentMax;
     }
 }

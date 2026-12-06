@@ -7,14 +7,17 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
-/**
- * Film.
- */
 @Getter
 @Setter
+
 public class Film {
 
+    private final Set<Long> likes = new HashSet<>();
+
+    @Positive
     private Long id;
 
     @NotBlank
